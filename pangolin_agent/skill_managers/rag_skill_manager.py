@@ -21,6 +21,7 @@ class RAGSkillManager(SkillManager, RAGComponent):
     Indexing is explicit. Retrieval overwrites the stash. It does not append.
     '''
     def __init__(self,
+                 register_skills_folder: bool = True,
                  docs_folder: str | Path = Path.cwd().joinpath('skills'),
                  db_path: str | Path = Path.cwd().joinpath('db', 'chroma'),
                  cache_dir: str | Path = Path.cwd().joinpath('db', 'fastembed_cache'),
@@ -76,6 +77,8 @@ class RAGSkillManager(SkillManager, RAGComponent):
         self.embed_model = self._model()
         self.db_client = chromadb.PersistentClient(path=str(self.db_path))
         self.db_collection = self._collection()
+        if register_skills_folder:
+            self.reload_skills()
 
     def skills(self) -> str:
         return self.skills_this_turn
