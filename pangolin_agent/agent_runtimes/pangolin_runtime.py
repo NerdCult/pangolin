@@ -213,9 +213,9 @@ class PangolinRuntime(AgentRuntime, AgentRuntimeToQueue, Protocol):
                 else:
                     break
         except PangolinGuardRailDenial as grd:
-            yield AgentMessage(behavior='guardrail', content=grd)
+            yield AgentMessage(behavior='error', content=str(grd))
         except BaseException as e:
-            yield AgentMessage(behavior='error', content=e)
+            yield AgentMessage(behavior='error', content=str(e))
         
     async def handle_user_message_to_queue(self, record: ChatRecord | str, 
                              queue: asyncio.Queue[AgentMessage | None], 
@@ -269,6 +269,6 @@ class PangolinRuntime(AgentRuntime, AgentRuntimeToQueue, Protocol):
                     await task_done()
                     break
         except PangolinGuardRailDenial as grd:
-            await queue.put(AgentMessage(behavior='guardrail', content=grd))
+            await queue.put(AgentMessage(behavior='error', content=str(grd)))
         except BaseException as e:
-            await queue.put(AgentMessage(behavior='error', content=e))
+            await queue.put(AgentMessage(behavior='error', content=str(e)))
