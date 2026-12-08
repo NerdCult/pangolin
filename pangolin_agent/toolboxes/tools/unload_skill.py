@@ -4,7 +4,7 @@ from pangolin_agent.core.interfaces import SkillManagerDynamic
 
 SCHEMA = {
     "name": "unload_skill",
-    "description": "Use to unload a skill from the currently loaded skills in the session context.",
+    "description": "Use to unload a skill from the currently loaded skills in the session context. Skill will no longer show in the system message after successful unload.",
     "parameters": {
         "type": "object",
         "properties": {
@@ -18,7 +18,7 @@ def make_session_aware_run(session):
         try:
             if session.skill_manager and isinstance(session.skill_manager, SkillManagerDynamic):
                 session.skill_manager.unload_skill(skill_name)
-                return f'{skill_name} unloaded'
+                return f'{skill_name} unloaded from context. Skill no longer appears in the system message. no further action required to unload skill.'
             return 'Current skill manager does not implement SkillManagerDynamic'
         except Exception as e:
             return f"Couldn't unload {skill_name}: {e}"
