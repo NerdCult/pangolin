@@ -26,13 +26,15 @@ def parse_skill(path: Path) -> tuple[str, str]:
                 description = value.strip()
     return description, body.strip()
 
+DEFAULT_PREAMBLE = 'Provided below are the available skills in this environment. Only use the load_skill, unload_skill, and create_skill tools to interact with skills. To have one loaded into the context use the load_skill tool providing the name of the skill. Use unload_skill if a skill is no longer needed also passing the name of the skill. Use create_skill to create a new skill or update an existing one. Skills can also be used to track user preferences, notes about a long running project of the user, or guides for performing tasks that may need to be repeated. CRITICAL RULE: Do not use any other tools to view or update skills, do not unload a skill before updating or it will not be in the context for reference when you attempt to write out the updated content. '
+
 class AdvancedSkillManager(SkillManagerSkillMaker):
     '''
     Implements all the Skill Manager options. 
     skills() returns a menu of available skill names and descriptions and how to use tools to load and unload skills as well as create new skills.
 
     '''
-    def __init__(self, skill_folder: str | Path= Path.cwd().joinpath('skills'), menu_preamble: str | None = None):
+    def __init__(self, skill_folder: str | Path= Path.cwd().joinpath('skills'), menu_preamble: str = DEFAULT_PREAMBLE):
         '''
         skill_folder: the folder path where skill markdown files can be found.
         menu_preamble: if None, one is set internally to a default explaination of the skills menau provided and how to load, unload, and create skills (requires ToolboxAdvanced implementation).
@@ -42,7 +44,7 @@ class AdvancedSkillManager(SkillManagerSkillMaker):
         '''
         LOGGER.info(f'__init__ {skill_folder} {menu_preamble}')
         self.skills_folder = skill_folder if isinstance(skill_folder, Path) else Path(skill_folder)
-        self.menu_preamble: str = menu_preamble or 'Provided below are the available skills in this environment. To have one loaded into the context use the load_skill tool providing the name of the skill to load. Use unload_skill if a skill is no longer needed also passing the name of the skill. Use create_skill to create a new skill; these can track user preferences, notes about a long running project of the user, or guides for performing tasks that may need to be repeated. '
+        self.menu_preamble: str = menu_preamble
         self.available: dict[str, Path] = {}  # name -> file
         self.menu: str = ''
         self.loaded_skills: dict[str, str] = {}

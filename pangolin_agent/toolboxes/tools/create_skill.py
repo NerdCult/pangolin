@@ -4,7 +4,7 @@ from pangolin_agent.core.interfaces import SkillManagerSkillMaker
 
 SCHEMA = {
     "name": "create_skill",
-    "description": "Use to create a skill to be added to the available skills into the session context.",
+    "description": "Use to create a skill to be added to the available skills into the session context. STRICT RULES: Use this tool to update an existing skill, if the skill is loaded do not unload the skill to update to ensure the previous content is in the context when you update, do not use other tools to create or update skills because the skill manager could be implemented in a way that does not expose the skills as readable files.",
     "parameters": {
         "type": "object",
         "properties": {
