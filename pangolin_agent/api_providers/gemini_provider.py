@@ -6,13 +6,13 @@ try:
     from google.genai import types
 except:
     raise PangolinImportError('using gemini_provider requires the google-genai library, pip install pangolin-agent[gemini]')
-import logging, uuid, base64
+import logging, uuid, base64, base64
 from typing import Iterator, Protocol, AsyncGenerator
 from ..core.interfaces import Provider, Client, MemoryManager, Toolbox, SkillManager, Guardrail, RAGComponent
 from ..memory_managers import SimpleMemoryManager
 from ..response_composers import PangolinComposer
 from ..agent_runtimes import PangolinRuntime
-from ..messages import ChatRecord, ApiEvent, Usage, ToolCall
+from ..messages import ChatRecord, Part, ApiEvent, Usage, ToolCall
 
 LOGGER = logging.getLogger(__name__)
 
@@ -49,6 +49,12 @@ class GeminiClient(Client, Protocol):
             ))
         return [types.Tool(function_declarations=decls)]
 
+    def _part_to_gemini(self, part: Part):
+        if part.type == 'text':
+            return types.Part(text=part.data.get('text', ''))
+        if part.type == 'image_url':
+            return types.Part.from_bytes(data=base64.b64decode(part.data['base64']), mime_type=part.data['media_type'])
+
     # converts ChatRecord to the format the Gemini API expects
     def _record_to_gemini(self, record: ChatRecord, call_names: dict) -> list[types.Part]:
         if record.role == "tool":
@@ -58,8 +64,9 @@ class GeminiClient(Client, Protocol):
                 name=call_names.get(record.tool_call_id, "unknown"),  # Gemini wants the name, not just the id
                 response={"result": text},
             ))]
-        parts = [types.Part(text=p.data.get("text", ""))
-                 for p in record.content or [] if p.type == "text"]
+        parts = []
+        for part in record.content:
+            parts.append(self._part_to_gemini(part))
         for tc in record.tool_calls or []:
             sig = base64.b64decode(tc.thought_signature) if tc.thought_signature else DUMMY_SIGNATURE
             parts.append(types.Part(
