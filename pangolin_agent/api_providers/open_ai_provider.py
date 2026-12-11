@@ -38,7 +38,7 @@ class OpenAIClient(Client, Protocol):
         if part.type == "text":
             return {"type": "text", "text": part.data.get("text", "")}
         elif part.type == "image_url":
-            return {"type": "image_url", "image_url": part.data}
+            return {"type": "image_url", 'image_url': part.data}
         elif part.type == "audio":
             return {"type": "audio", "audio": part.data}
         return {"type": part.type, **part.data}
