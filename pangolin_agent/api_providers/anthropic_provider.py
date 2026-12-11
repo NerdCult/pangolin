@@ -38,13 +38,13 @@ class AnthropicClient(Client, Protocol):
     def _part_to_anthropic(self, part: Part) -> dict:
         if part.type == "text":
             return {"type": "text", "text": part.data.get("text", "")}
-        if part.type == "image":
+        if part.type == "image_url":
             return {
                 "type": "image",
                 "source": {
                     "type": "base64",
                     "media_type": part.data.get("media_type"),
-                    "data": part.data.get("data", ""),
+                    "data": part.data.get("base64", ""),
                 },
             }
         return {"type": part.type, **part.data}
